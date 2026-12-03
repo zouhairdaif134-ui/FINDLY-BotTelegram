@@ -54,33 +54,39 @@ export async function getUsers(env, botId = null) {
     ["findly", new Set()],
     ["movies", new Set()]
   ]);
-  let eventOffset = 0;
-  while (true) {
-    const { data: miniappEvents, error: miniappError } = await supabase
-      .from("analytics_events")
-      .select("user_id, created_at")
-      .in("event_type", ["miniapp_opened", "message", "callback_query"])
-      .not("user_id", "is", null)
-      .order("created_at", { ascending: false })
-      .range(eventOffset, eventOffset + MINIAPP_EVENT_PAGE_SIZE - 1);
+  const USER_ID_BATCH_SIZE = 100;
 
-    if (miniappError) throw miniappError;
+  for (let userOffset = 0; userOffset < visibleUsers.length; userOffset += USER_ID_BATCH_SIZE) {
+    const userIds = visibleUsers.slice(userOffset, userOffset + USER_ID_BATCH_SIZE).map((user) => user.id);
+    let eventOffset = 0;
 
-    for (const event of miniappEvents || []) {
-      if (!event.user_id) continue;
-      if (event.event_type === "miniapp_opened") {
-        if (!miniappLastSeenByUser.has(event.user_id)) {
-          miniappLastSeenByUser.set(event.user_id, event.created_at);
+    while (true) {
+      const { data: miniappEvents, error: miniappError } = await supabase
+        .from("analytics_events")
+        .select("user_id, bot_id, event_type, created_at")
+        .in("user_id", userIds)
+        .in("event_type", ["miniapp_opened", "message", "callback_query"])
+        .order("created_at", { ascending: false })
+        .range(eventOffset, eventOffset + MINIAPP_EVENT_PAGE_SIZE - 1);
+
+      if (miniappError) throw miniappError;
+
+      for (const event of miniappEvents || []) {
+        if (!event.user_id) continue;
+        if (event.event_type === "miniapp_opened") {
+          if (!miniappLastSeenByUser.has(event.user_id)) {
+            miniappLastSeenByUser.set(event.user_id, event.created_at);
+          }
+        } else if (event.event_type === "message" || event.event_type === "callback_query") {
+          const bot = botById.get(event.bot_id);
+          const usersForBot = botInteractionUsers.get(bot?.slug);
+          if (usersForBot) usersForBot.add(event.user_id);
         }
-      } else if (event.event_type === "message" || event.event_type === "callback_query") {
-        const bot = botById.get(event.bot_id);
-        const usersForBot = botInteractionUsers.get(bot?.slug);
-        if (usersForBot) usersForBot.add(event.user_id);
       }
-    }
 
-    if (!miniappEvents || miniappEvents.length < MINIAPP_EVENT_PAGE_SIZE) break;
-    eventOffset += MINIAPP_EVENT_PAGE_SIZE;
+      if (!miniappEvents || miniappEvents.length < MINIAPP_EVENT_PAGE_SIZE) break;
+      eventOffset += MINIAPP_EVENT_PAGE_SIZE;
+    }
   }
 
   return visibleUsers.map((user) => {
