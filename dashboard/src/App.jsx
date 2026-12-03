@@ -3111,162 +3111,132 @@ function UsersSection({
   onToggle,
   onRefresh
 }) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const filteredUsers = users.filter((user) => {
+    if (!normalizedSearch) return true;
+    const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ").toLowerCase();
+    return (
+      String(user.telegram_user_id || "").includes(normalizedSearch) ||
+      String(user.username || "").toLowerCase().includes(normalizedSearch.replace(/^@/, "")) ||
+      fullName.includes(normalizedSearch)
+    );
+  });
+  const masterCount = users.filter((user) => user.master_started).length;
+  const watchCount = users.filter((user) => user.watch_started).length;
+  const miniappCount = users.filter((user) => user.miniapp_visited).length;
+
   return (
-    <>
-      <div className="management-toolbar">
+    <div className="users-directory">
+      <div className="users-directory-heading">
         <div>
-          <strong>
-            Telegram Users
-          </strong>
-
-          <span>
-            {users.length} user
-            {users.length === 1
-              ? ""
-              : "s"} loaded
-          </span>
+          <strong>دليل مستخدمي FINDLY</strong>
+          <span>حسابات Telegram المسجلة وارتباطها بالبوتات وMini App</span>
         </div>
-
         <div className="toolbar-actions">
           <select
             className="toolbar-select"
             value={selectedBot}
-            onChange={(event) =>
-              onBotChange(
-                event.target.value
-              )
-            }
+            onChange={(event) => onBotChange(event.target.value)}
+            aria-label="تصفية حسب البوت"
           >
-            <option value="">
-              All bots
-            </option>
-
+            <option value="">جميع البوتات</option>
             {bots.map((bot) => (
-              <option
-                key={bot.id}
-                value={bot.id}
-              >
-                {bot.name}
-              </option>
+              <option key={bot.id} value={bot.id}>{bot.name}</option>
             ))}
           </select>
-
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={onRefresh}
-          >
-            Refresh
+          <button className="secondary-button" type="button" onClick={onRefresh}>
+            تحديث
           </button>
         </div>
       </div>
 
-      <section className="panel">
+      <div className="users-directory-stats">
+        <article><span>الحسابات المعروضة</span><strong>{users.length}</strong></article>
+        <article><span>بدأوا Master Bot</span><strong>{masterCount}</strong></article>
+        <article><span>بدأوا Watch Bot</span><strong>{watchCount}</strong></article>
+        <article><span>زاروا Mini App</span><strong>{miniappCount}</strong></article>
+      </div>
+
+      <section className="panel users-directory-panel">
+        <div className="users-directory-toolbar">
+          <div>
+            <strong>لائحة المستخدمين</strong>
+            <small>{filteredUsers.length} من أصل {users.length} حساب</small>
+          </div>
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="ابحث بالاسم أو Username أو Telegram ID"
+            aria-label="ابحث بالاسم أو Username أو Telegram ID"
+          />
+        </div>
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table users-directory-table">
             <thead>
               <tr>
                 <th>Telegram ID</th>
-                <th>User</th>
-                <th>Language</th>
-                <th>First Seen</th>
-                <th>Last Seen</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th>المستخدم</th>
+                <th>البوتات</th>
+                <th>Mini App</th>
+                <th>أول ظهور</th>
+                <th>آخر نشاط Telegram</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
               </tr>
             </thead>
-
             <tbody>
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <tr key={user.id}>
-                  <td>
-                    <code>
-                      {
-                        user.telegram_user_id
-                      }
-                    </code>
-                  </td>
-
+                  <td><code>{user.telegram_user_id}</code></td>
                   <td>
                     <div className="content-title">
                       <strong>
                         {user.username
                           ? `@${user.username}`
-                          : [
-                              user.first_name,
-                              user.last_name
-                            ]
-                              .filter(
-                                Boolean
-                              )
-                              .join(
-                                " "
-                              ) ||
-                            "Unknown user"}
+                          : [user.first_name, user.last_name].filter(Boolean).join(" ") || "مستخدم بدون اسم"}
                       </strong>
-
-                      <small>
-                        {user.first_name ||
-                          "No first name"}
-                      </small>
+                      <small>{user.first_name || "—"} · {user.language_code || "لغة غير محددة"}</small>
                     </div>
                   </td>
-
                   <td>
-                    {
-                      user.language_code ||
-                      "—"
-                    }
+                    <div className="users-directory-tags">
+                      <span className={user.master_started ? "user-tag is-active" : "user-tag"}>Master</span>
+                      <span className={user.watch_started ? "user-tag is-active" : "user-tag"}>Watch</span>
+                    </div>
                   </td>
-
                   <td>
-                    {formatDate(
-                      user.first_seen_at
-                    )}
+                    <div className="users-directory-miniapp">
+                      <span className={user.miniapp_visited ? "user-tag is-active" : "user-tag"}>
+                        {user.miniapp_visited ? "زار التطبيق" : "لم يسجل زيارة"}
+                      </span>
+                      {user.miniapp_last_seen_at && <small>{formatDate(user.miniapp_last_seen_at)}</small>}
+                    </div>
                   </td>
-
+                  <td>{formatDate(user.first_seen_at)}</td>
+                  <td>{formatDate(user.last_seen_at)}</td>
+                  <td><StatusBadge active={user.is_active} /></td>
                   <td>
-                    {formatDate(
-                      user.last_seen_at
-                    )}
-                  </td>
-
-                  <td>
-                    <StatusBadge
-                      active={
-                        user.is_active
-                      }
-                    />
-                  </td>
-
-                  <td>
-                    <button
-                      className="table-button"
-                      type="button"
-                      onClick={() =>
-                        onToggle(
-                          user
-                        )
-                      }
-                    >
-                      {user.is_active
-                        ? "Deactivate"
-                        : "Activate"}
+                    <button className="table-button" type="button" onClick={() => onToggle(user)}>
+                      {user.is_active ? "تعطيل" : "تفعيل"}
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-
-          {users.length === 0 && (
+          {filteredUsers.length === 0 && (
             <div className="empty">
-              No users found.
+              {users.length === 0 ? "مازال ما تسجل حتى مستخدم." : "ما كاين حتى مستخدم مطابق للبحث."}
             </div>
           )}
         </div>
       </section>
-    </>
+      <p className="users-directory-note">
+        «بدأ البوت» تعني أن الحساب تفاعل مع البوت وسُجل في قاعدة البيانات. وزيارة Mini App تُعرض فقط عندما يكون حدث فتح التطبيق مسجلاً ومربوطاً بحساب Telegram. عدم ظهور الزيارة لا يعني بالضرورة أن الشخص لم يفتح التطبيق قبل تفعيل التتبع.
+      </p>
+    </div>
   );
 }
 
