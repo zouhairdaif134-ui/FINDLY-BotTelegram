@@ -41,6 +41,7 @@ export async function getUsers(env, botId = null) {
         (membershipsByUser.get(user.id) || []).some((item) => item.bot_id === botId)
       )
     : (users || []);
+  if (!visibleUsers.length) return [];
 
   const miniappLastSeenByUser = new Map();
   let eventOffset = 0;
