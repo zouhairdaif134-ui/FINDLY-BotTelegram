@@ -1326,3 +1326,31 @@ nav {
   font-weight: 800;
   line-height: 1;
 }
+
+/* FINDLY user directory */
+.users-directory{display:flex;flex-direction:column;gap:16px;min-width:0}
+.users-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.users-directory-heading>div:first-child{display:flex;flex-direction:column;gap:5px}
+.users-directory-heading strong{font-size:18px;color:#17243a}
+.users-directory-heading span{font-size:12px;color:#8290a3}
+.users-directory-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.users-directory-stats article{display:flex;flex-direction:column;gap:8px;padding:15px 17px;background:#fff;border:1px solid #e6ebf1;border-radius:13px;min-width:0}
+.users-directory-stats article span{font-size:11px;color:#718096;font-weight:700}
+.users-directory-stats article strong{font-size:26px;line-height:1.1;color:#172f50;font-variant-numeric:tabular-nums}
+.users-directory-panel{overflow:hidden}
+.users-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid #edf0f4}
+.users-directory-toolbar>div{display:flex;flex-direction:column;gap:4px}
+.users-directory-toolbar>div strong{font-size:14px;color:#172f50}
+.users-directory-toolbar>div small{font-size:10px;color:#8793a5}
+.users-directory-toolbar input{width:min(100%,360px);min-height:40px;padding:9px 12px;border:1px solid #dce3ec;border-radius:9px;background:#fff;font:inherit;font-size:12px;outline:none}
+.users-directory-toolbar input:focus{border-color:#8aa5ca;box-shadow:0 0 0 3px rgba(57,118,213,.1)}
+.users-directory-table{min-width:1050px}
+.users-directory-table th,.users-directory-table td{white-space:nowrap}
+.users-directory-tags{display:flex;gap:5px;flex-wrap:wrap}
+.user-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border-radius:7px;background:#f1f4f7;color:#8994a3;font-size:10px;font-weight:800}
+.user-tag.is-active{background:#e8f5ef;color:#23734f}
+.users-directory-miniapp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.users-directory-miniapp small{font-size:10px;color:#8793a5}
+.users-directory-note{margin:0;padding:12px 14px;border:1px solid #e6ebf1;border-radius:10px;background:#f8fafc;color:#758297;font-size:11px;line-height:1.8}
+@media(max-width:900px){.users-directory-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.users-directory-heading{align-items:stretch}.users-directory-heading .toolbar-actions{width:100%}.users-directory-heading .toolbar-actions select,.users-directory-heading .toolbar-actions button{flex:1}.users-directory-stats{gap:8px}.users-directory-stats article{padding:12px}.users-directory-stats article strong{font-size:22px}.users-directory-toolbar{align-items:stretch}.users-directory-toolbar input{width:100%}}
