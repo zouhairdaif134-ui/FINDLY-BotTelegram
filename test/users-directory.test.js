@@ -9,6 +9,9 @@ test("users API enriches Telegram accounts with bot membership and Mini App visi
   assert.match(route, /from\(["']user_bots["']\)/);
   assert.match(route, /from\(["']analytics_events["']\)/);
   assert.match(route, /miniapp_opened/);
+  assert.match(route, /message", "callback_query/);
+  assert.match(route, /master_interacted/);
+  assert.match(route, /watch_interacted/);
   assert.match(route, /\.range\(eventOffset, eventOffset \+ MINIAPP_EVENT_PAGE_SIZE - 1\)/);
   assert.match(route, /eventOffset \+= MINIAPP_EVENT_PAGE_SIZE/);
   assert.match(route, /bot_slugs/);
@@ -22,6 +25,6 @@ test("admin users directory supports search and shows both bot memberships and M
   assert.match(dashboard, /Watch Bot/);
   assert.match(dashboard, /Mini App/);
   assert.match(dashboard, /miniapp_visited/);
-  assert.match(dashboard, /master_started/);
-  assert.match(dashboard, /watch_started/);
+  assert.match(dashboard, /master_interacted/);
+  assert.match(dashboard, /watch_interacted/);
 });
