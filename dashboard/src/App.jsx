@@ -3122,8 +3122,8 @@ function UsersSection({
       fullName.includes(normalizedSearch)
     );
   });
-  const masterCount = users.filter((user) => user.master_started).length;
-  const watchCount = users.filter((user) => user.watch_started).length;
+  const masterCount = users.filter((user) => user.master_interacted).length;
+  const watchCount = users.filter((user) => user.watch_interacted).length;
   const miniappCount = users.filter((user) => user.miniapp_visited).length;
 
   return (
@@ -3153,8 +3153,8 @@ function UsersSection({
 
       <div className="users-directory-stats">
         <article><span>الحسابات المعروضة</span><strong>{users.length}</strong></article>
-        <article><span>بدأوا Master Bot</span><strong>{masterCount}</strong></article>
-        <article><span>بدأوا Watch Bot</span><strong>{watchCount}</strong></article>
+        <article><span>تفاعلوا مع Master Bot</span><strong>{masterCount}</strong></article>
+        <article><span>تفاعلوا مع Watch Bot</span><strong>{watchCount}</strong></article>
         <article><span>زاروا Mini App</span><strong>{miniappCount}</strong></article>
       </div>
 
@@ -3202,8 +3202,8 @@ function UsersSection({
                   </td>
                   <td>
                     <div className="users-directory-tags">
-                      <span className={user.master_started ? "user-tag is-active" : "user-tag"}>Master Bot</span>
-                      <span className={user.watch_started ? "user-tag is-active" : "user-tag"}>Watch Bot</span>
+                      <span className={user.master_interacted ? "user-tag is-active" : "user-tag"}>Master Bot · تفاعل</span>
+                      <span className={user.watch_interacted ? "user-tag is-active" : "user-tag"}>Watch Bot · تفاعل</span>
                     </div>
                   </td>
                   <td>
@@ -3234,7 +3234,7 @@ function UsersSection({
         </div>
       </section>
       <p className="users-directory-note">
-        «بدأ البوت» تعني أن الحساب تفاعل مع البوت وسُجل في قاعدة البيانات. وزيارة Mini App تُعرض فقط عندما يكون حدث فتح التطبيق مسجلاً ومربوطاً بحساب Telegram. عدم ظهور الزيارة لا يعني بالضرورة أن الشخص لم يفتح التطبيق قبل تفعيل التتبع.
+        التفاعل مع البوت يُحتسب عند تسجيل رسالة أو ضغط زر داخل Telegram؛ مجرد فتح Mini App أو وجود علاقة داخل قاعدة البيانات لا يكفي لإثبات ذلك. وزيارة Mini App تُعرض عند تسجيل حدث فتح التطبيق وربطه بحساب Telegram. عدم ظهور الزيارة لا يعني بالضرورة أن الشخص لم يفتح التطبيق قبل تفعيل التتبع.
       </p>
     </div>
   );
