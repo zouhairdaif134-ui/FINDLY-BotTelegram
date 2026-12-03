@@ -50,12 +50,16 @@ export async function getUsers(env, botId = null) {
   if (!visibleUsers?.length) return [];
 
   const miniappLastSeenByUser = new Map();
+  const botInteractionUsers = new Map([
+    ["findly", new Set()],
+    ["movies", new Set()]
+  ]);
   let eventOffset = 0;
   while (true) {
     const { data: miniappEvents, error: miniappError } = await supabase
       .from("analytics_events")
       .select("user_id, created_at")
-      .eq("event_type", "miniapp_opened")
+      .in("event_type", ["miniapp_opened", "message", "callback_query"])
       .not("user_id", "is", null)
       .order("created_at", { ascending: false })
       .range(eventOffset, eventOffset + MINIAPP_EVENT_PAGE_SIZE - 1);
@@ -63,8 +67,15 @@ export async function getUsers(env, botId = null) {
     if (miniappError) throw miniappError;
 
     for (const event of miniappEvents || []) {
-      if (event.user_id && !miniappLastSeenByUser.has(event.user_id)) {
-        miniappLastSeenByUser.set(event.user_id, event.created_at);
+      if (!event.user_id) continue;
+      if (event.event_type === "miniapp_opened") {
+        if (!miniappLastSeenByUser.has(event.user_id)) {
+          miniappLastSeenByUser.set(event.user_id, event.created_at);
+        }
+      } else if (event.event_type === "message" || event.event_type === "callback_query") {
+        const bot = botById.get(event.bot_id);
+        const usersForBot = botInteractionUsers.get(bot?.slug);
+        if (usersForBot) usersForBot.add(event.user_id);
       }
     }
 
@@ -81,8 +92,8 @@ export async function getUsers(env, botId = null) {
       bot_slugs: botSlugs,
       bot_names: userMemberships.map((item) => item.name),
       bot_memberships: userMemberships,
-      master_started: botSlugs.includes("findly"),
-      watch_started: botSlugs.includes("movies"),
+      master_interacted: botInteractionUsers.get("findly").has(user.id),
+      watch_interacted: botInteractionUsers.get("movies").has(user.id),
       miniapp_visited: Boolean(miniappLastSeenAt),
       miniapp_last_seen_at: miniappLastSeenAt
     };
