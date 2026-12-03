@@ -27,6 +27,7 @@ export async function getUsers(env, botId = null) {
     if (!bot) continue;
     const list = membershipsByUser.get(membership.user_id) || [];
     list.push({
+      bot_id: membership.bot_id,
       slug: bot.slug,
       name: bot.name,
       first_seen_at: membership.first_seen_at,
@@ -37,11 +38,7 @@ export async function getUsers(env, botId = null) {
 
   const visibleUsers = botId
     ? (users || []).filter((user) =>
-        (membershipsByUser.get(user.id) || []).some((item) =>
-          (memberships || []).some((membership) =>
-            membership.user_id === user.id && membership.bot_id === botId
-          )
-        )
+        (membershipsByUser.get(user.id) || []).some((item) => item.bot_id === botId)
       )
     : (users || []);
 
