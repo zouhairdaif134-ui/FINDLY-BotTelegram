@@ -5,17 +5,79 @@ const FIELDS = "id, telegram_user_id, username, first_name, last_name, language_
 
 export async function getUsers(env, botId = null) {
   const supabase = getSupabase(env);
-  let query = supabase.from("telegram_users").select(FIELDS).order("last_seen_at", { ascending: false });
+  const [
+    { data: bots, error: botsError },
+    { data: memberships, error: membershipsError },
+    { data: miniappEvents, error: miniappError }
+  ] = await Promise.all([
+    supabase.from("bots").select("id, slug, name"),
+    supabase.from("user_bots").select("user_id, bot_id, first_seen_at, last_seen_at"),
+    supabase
+      .from("analytics_events")
+      .select("user_id, created_at")
+      .eq("event_type", "miniapp_opened")
+      .not("user_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(10000)
+  ]);
+
+  if (botsError) throw botsError;
+  if (membershipsError) throw membershipsError;
+  if (miniappError) throw miniappError;
+
+  const botById = new Map((bots || []).map((bot) => [bot.id, bot]));
+  const membershipsByUser = new Map();
+  for (const membership of memberships || []) {
+    const bot = botById.get(membership.bot_id);
+    if (!bot) continue;
+    const list = membershipsByUser.get(membership.user_id) || [];
+    list.push({
+      slug: bot.slug,
+      name: bot.name,
+      first_seen_at: membership.first_seen_at,
+      last_seen_at: membership.last_seen_at
+    });
+    membershipsByUser.set(membership.user_id, list);
+  }
+
+  const miniappLastSeenByUser = new Map();
+  for (const event of miniappEvents || []) {
+    if (event.user_id && !miniappLastSeenByUser.has(event.user_id)) {
+      miniappLastSeenByUser.set(event.user_id, event.created_at);
+    }
+  }
+
+  let query = supabase
+    .from("telegram_users")
+    .select(FIELDS)
+    .order("last_seen_at", { ascending: false });
+
   if (botId) {
-    const { data, error } = await supabase.from("user_bots").select("user_id").eq("bot_id", botId);
-    if (error) throw error;
-    const userIds = (data || []).map((item) => item.user_id);
+    const userIds = (memberships || [])
+      .filter((item) => item.bot_id === botId)
+      .map((item) => item.user_id);
     if (!userIds.length) return [];
     query = query.in("id", userIds);
   }
+
   const { data, error } = await query;
   if (error) throw error;
-  return data || [];
+
+  return (data || []).map((user) => {
+    const userMemberships = membershipsByUser.get(user.id) || [];
+    const botSlugs = userMemberships.map((item) => item.slug);
+    const miniappLastSeenAt = miniappLastSeenByUser.get(user.id) || null;
+    return {
+      ...user,
+      bot_slugs: botSlugs,
+      bot_names: userMemberships.map((item) => item.name),
+      bot_memberships: userMemberships,
+      master_started: botSlugs.includes("findly"),
+      watch_started: botSlugs.includes("movies"),
+      miniapp_visited: Boolean(miniappLastSeenAt),
+      miniapp_last_seen_at: miniappLastSeenAt
+    };
+  });
 }
 
 export async function updateUser(env, id, body, actor) {
