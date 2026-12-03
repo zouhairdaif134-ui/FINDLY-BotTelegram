@@ -2,28 +2,23 @@ import { getSupabase } from "../lib/supabase.js";
 import { recordAdminMutation } from "../lib/admin-audit.js";
 
 const FIELDS = "id, telegram_user_id, username, first_name, last_name, language_code, is_active, first_seen_at, last_seen_at";
+const MINIAPP_EVENT_PAGE_SIZE = 1000;
 
 export async function getUsers(env, botId = null) {
   const supabase = getSupabase(env);
   const [
     { data: bots, error: botsError },
     { data: memberships, error: membershipsError },
-    { data: miniappEvents, error: miniappError }
+    { data: users, error: usersError }
   ] = await Promise.all([
     supabase.from("bots").select("id, slug, name"),
     supabase.from("user_bots").select("user_id, bot_id, first_seen_at, last_seen_at"),
-    supabase
-      .from("analytics_events")
-      .select("user_id, created_at")
-      .eq("event_type", "miniapp_opened")
-      .not("user_id", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(10000)
+    supabase.from("telegram_users").select(FIELDS).order("last_seen_at", { ascending: false })
   ]);
 
   if (botsError) throw botsError;
   if (membershipsError) throw membershipsError;
-  if (miniappError) throw miniappError;
+  if (usersError) throw usersError;
 
   const botById = new Map((bots || []).map((bot) => [bot.id, bot]));
   const membershipsByUser = new Map();
@@ -40,30 +35,40 @@ export async function getUsers(env, botId = null) {
     membershipsByUser.set(membership.user_id, list);
   }
 
+  const visibleUsers = botId
+    ? (users || []).filter((user) =>
+        (membershipsByUser.get(user.id) || []).some((item) =>
+          (memberships || []).some((membership) =>
+            membership.user_id === user.id && membership.bot_id === botId
+          )
+        )
+      )
+    : (users || []);
+
   const miniappLastSeenByUser = new Map();
-  for (const event of miniappEvents || []) {
-    if (event.user_id && !miniappLastSeenByUser.has(event.user_id)) {
-      miniappLastSeenByUser.set(event.user_id, event.created_at);
+  let eventOffset = 0;
+  while (true) {
+    const { data: miniappEvents, error: miniappError } = await supabase
+      .from("analytics_events")
+      .select("user_id, created_at")
+      .eq("event_type", "miniapp_opened")
+      .not("user_id", "is", null)
+      .order("created_at", { ascending: false })
+      .range(eventOffset, eventOffset + MINIAPP_EVENT_PAGE_SIZE - 1);
+
+    if (miniappError) throw miniappError;
+
+    for (const event of miniappEvents || []) {
+      if (event.user_id && !miniappLastSeenByUser.has(event.user_id)) {
+        miniappLastSeenByUser.set(event.user_id, event.created_at);
+      }
     }
+
+    if (!miniappEvents || miniappEvents.length < MINIAPP_EVENT_PAGE_SIZE) break;
+    eventOffset += MINIAPP_EVENT_PAGE_SIZE;
   }
 
-  let query = supabase
-    .from("telegram_users")
-    .select(FIELDS)
-    .order("last_seen_at", { ascending: false });
-
-  if (botId) {
-    const userIds = (memberships || [])
-      .filter((item) => item.bot_id === botId)
-      .map((item) => item.user_id);
-    if (!userIds.length) return [];
-    query = query.in("id", userIds);
-  }
-
-  const { data, error } = await query;
-  if (error) throw error;
-
-  return (data || []).map((user) => {
+  return visibleUsers.map((user) => {
     const userMemberships = membershipsByUser.get(user.id) || [];
     const botSlugs = userMemberships.map((item) => item.slug);
     const miniappLastSeenAt = miniappLastSeenByUser.get(user.id) || null;
