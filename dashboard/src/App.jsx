@@ -3180,8 +3180,8 @@ function UsersSection({
                 <th>المستخدم</th>
                 <th>البوتات</th>
                 <th>Mini App</th>
-                <th>أول ظهور</th>
-                <th>آخر نشاط Telegram</th>
+                <th>أول تسجيل</th>
+                <th>آخر ظهور مسجل</th>
                 <th>الحالة</th>
                 <th>إجراء</th>
               </tr>
