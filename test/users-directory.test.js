@@ -10,6 +10,8 @@ test("users API enriches Telegram accounts with bot membership and Mini App visi
   assert.match(route, /from\(["']analytics_events["']\)/);
   assert.match(route, /miniapp_opened/);
   assert.match(route, /message", "callback_query/);
+  assert.match(route, /select\("user_id, bot_id, event_type, created_at"\)/);
+  assert.match(route, /\.in\("user_id", userIds\)/);
   assert.match(route, /master_interacted/);
   assert.match(route, /watch_interacted/);
   assert.match(route, /\.range\(eventOffset, eventOffset \+ MINIAPP_EVENT_PAGE_SIZE - 1\)/);
