@@ -3202,8 +3202,8 @@ function UsersSection({
                   </td>
                   <td>
                     <div className="users-directory-tags">
-                      <span className={user.master_started ? "user-tag is-active" : "user-tag"}>Master</span>
-                      <span className={user.watch_started ? "user-tag is-active" : "user-tag"}>Watch</span>
+                      <span className={user.master_started ? "user-tag is-active" : "user-tag"}>Master Bot</span>
+                      <span className={user.watch_started ? "user-tag is-active" : "user-tag"}>Watch Bot</span>
                     </div>
                   </td>
                   <td>
