@@ -20,5 +20,6 @@ test("admin users directory supports search and shows both bot memberships and M
   assert.match(dashboard, /Watch Bot/);
   assert.match(dashboard, /Mini App/);
   assert.match(dashboard, /miniapp_visited/);
-  assert.match(dashboard, /bot_slugs/);
+  assert.match(dashboard, /master_started/);
+  assert.match(dashboard, /watch_started/);
 });
