@@ -1349,6 +1349,7 @@ nav {
 .users-directory-tags{display:flex;gap:5px;flex-wrap:wrap}
 .user-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border-radius:7px;background:#f1f4f7;color:#8994a3;font-size:10px;font-weight:800}
 .user-tag.is-active{background:#e8f5ef;color:#23734f}
+.user-tag.is-associated{background:#edf2ff;color:#435b9a}
 .users-directory-miniapp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .users-directory-miniapp small{font-size:10px;color:#8793a5}
 .users-directory-note{margin:0;padding:12px 14px;border:1px solid #e6ebf1;border-radius:10px;background:#f8fafc;color:#758297;font-size:11px;line-height:1.8}
