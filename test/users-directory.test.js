@@ -20,7 +20,7 @@ test("users API enriches Telegram accounts with bot membership and Mini App visi
   assert.match(route, /miniapp_last_seen_at/);
 });
 
-test("admin users directory supports search and shows both bot memberships and Mini App status", async () => {
+test("admin users directory supports search and separates bot membership from actual interaction", async () => {
   const dashboard = await read("../dashboard/src/App.jsx");
   assert.match(dashboard, /ابحث بالاسم أو Username أو Telegram ID/);
   assert.match(dashboard, /Master Bot/);
@@ -29,4 +29,7 @@ test("admin users directory supports search and shows both bot memberships and M
   assert.match(dashboard, /miniapp_visited/);
   assert.match(dashboard, /master_interacted/);
   assert.match(dashboard, /watch_interacted/);
+  assert.match(dashboard, /bot_slugs\?\.includes\("findly"\)/);
+  assert.match(dashboard, /bot_slugs\?\.includes\("movies"\)/);
+  assert.match(dashboard, /مرتبط/);
 });
