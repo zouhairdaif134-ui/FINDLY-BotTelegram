@@ -3202,8 +3202,18 @@ function UsersSection({
                   </td>
                   <td>
                     <div className="users-directory-tags">
-                      <span className={user.master_interacted ? "user-tag is-active" : "user-tag"}>{user.master_interacted ? "Master Bot · تفاعل" : "Master Bot · لا تفاعل مسجل"}</span>
-                      <span className={user.watch_interacted ? "user-tag is-active" : "user-tag"}>{user.watch_interacted ? "Watch Bot · تفاعل" : "Watch Bot · لا تفاعل مسجل"}</span>
+                      <span className={user.bot_slugs?.includes("findly") ? "user-tag is-associated" : "user-tag"}>
+                        Master Bot · {user.bot_slugs?.includes("findly") ? "مرتبط" : "غير مرتبط"}
+                      </span>
+                      <span className={user.master_interacted ? "user-tag is-active" : "user-tag"}>
+                        Master Bot · {user.master_interacted ? "تفاعل فعلي" : "لا تفاعل مسجل"}
+                      </span>
+                      <span className={user.bot_slugs?.includes("movies") ? "user-tag is-associated" : "user-tag"}>
+                        Watch Bot · {user.bot_slugs?.includes("movies") ? "مرتبط" : "غير مرتبط"}
+                      </span>
+                      <span className={user.watch_interacted ? "user-tag is-active" : "user-tag"}>
+                        Watch Bot · {user.watch_interacted ? "تفاعل فعلي" : "لا تفاعل مسجل"}
+                      </span>
                     </div>
                   </td>
                   <td>
@@ -3234,7 +3244,7 @@ function UsersSection({
         </div>
       </section>
       <p className="users-directory-note">
-        التفاعل مع البوت يُحتسب عند تسجيل رسالة أو ضغط زر داخل Telegram؛ مجرد فتح Mini App أو وجود علاقة داخل قاعدة البيانات لا يكفي لإثبات ذلك. وزيارة Mini App تُعرض عند تسجيل حدث فتح التطبيق وربطه بحساب Telegram. عدم ظهور الزيارة لا يعني بالضرورة أن الشخص لم يفتح التطبيق قبل تفعيل التتبع.
+        الارتباط بالبوت يعني وجود سجل ربط في قاعدة البيانات، وهو مختلف عن التفاعل الفعلي الذي لا يُحتسب إلا عند تسجيل رسالة أو ضغط زر داخل Telegram. وزيارة Mini App تُعرض عند تسجيل حدث فتح التطبيق وربطه بحساب Telegram. عدم ظهور الزيارة لا يعني بالضرورة أن الشخص لم يفتح التطبيق قبل تفعيل التتبع.
       </p>
     </div>
   );
